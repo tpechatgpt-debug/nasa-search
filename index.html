@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ค้นหาโฟลเดอร์ · NASA by TPE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  :root{
+    --brown:#4A2C1A; --dark:#2A170C; --gold:#C9A227; --gold-l:#F2D27A; --cream:#FAF6EE;
+    --line:#EDE4D3; --muted:#8A7A66; --bg:#F6F1E7;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);font-family:'Prompt',sans-serif;color:var(--dark)}
+  header{background:linear-gradient(160deg,#5A3720,var(--brown) 55%,var(--dark));color:#fff;
+    padding:calc(18px + env(safe-area-inset-top)) 20px 64px}
+  header .brand{font-size:12px;font-weight:600;color:var(--gold-l);letter-spacing:.5px}
+  header h1{font-size:24px;font-weight:700;margin-top:4px}
+  header p{font-size:13px;color:#E6D3B0;margin-top:2px}
+  .searchwrap{position:sticky;top:0;z-index:5;margin:-44px 14px 0;}
+  .search{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:0 14px;height:56px;
+    box-shadow:0 10px 30px rgba(42,23,12,.18);border:2px solid transparent;transition:border-color .15s}
+  .search:focus-within{border-color:var(--gold)}
+  .search input{flex:1;border:0;outline:0;font:500 17px 'Prompt',sans-serif;color:var(--dark);background:transparent;min-width:0}
+  .search input::placeholder{color:#B5A792;font-weight:400}
+  .clear{width:28px;height:28px;border-radius:50%;border:0;background:#EFE7D8;color:var(--muted);font-size:18px;line-height:28px;display:none}
+  .meta{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px;font-size:13px;color:var(--muted)}
+  .meta b{color:var(--dark);font-weight:600}
+  main{padding:0 14px calc(24px + env(safe-area-inset-bottom))}
+  .new{display:none;align-items:center;gap:12px;background:var(--dark);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer}
+  .new .ic{background:var(--gold);color:var(--dark)}
+  .new .t{font-weight:600;font-size:15px}
+  .new .s{font-size:12px;color:#E6D3B0}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;
+    transition:transform .08s, background .15s}
+  .row:active{transform:scale(.985);background:var(--cream)}
+  .row.picked{background:var(--gold-l);border-color:var(--gold)}
+  .ic{flex:none;width:40px;height:40px;border-radius:11px;background:var(--cream);display:flex;align-items:center;justify-content:center}
+  .row .ic{background:#FBF3DD}
+  .txt{flex:1;min-width:0}
+  .nm{font-weight:600;font-size:15px;line-height:1.35;word-break:break-word}
+  .nm mark{background:#FBE7A6;color:inherit;border-radius:4px;padding:0 1px}
+  .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .chev{flex:none;color:var(--gold);font-size:22px;font-weight:600}
+  .sec{font-size:12px;font-weight:600;color:var(--muted);margin:14px 6px 6px;letter-spacing:.3px}
+  .empty{text-align:center;color:var(--muted);padding:40px 20px;font-size:14px;line-height:1.6}
+  .sk{height:66px;border-radius:14px;background:linear-gradient(90deg,#EFE7D8 25%,#F7F1E6 50%,#EFE7D8 75%);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;
+    background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;transition:.2s;pointer-events:none;max-width:90%;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">NASA by TPE</div>
+  <h1>ค้นหาโฟลเดอร์</h1>
+  <p>พิมพ์บางส่วนของชื่องาน แล้วแตะเพื่อเลือก</p>
+</header>
+
+<div class="searchwrap">
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="#8A7A66" stroke-width="2.4"/><path d="M15.5 15.5L20 20" stroke="#8A7A66" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <input id="q" type="text" inputmode="search" placeholder="เช่น คลองท่อม, LPF, บอยเลอร์" autocomplete="off" enterkeyhint="search">
+    <button class="clear" id="clear" aria-label="ล้าง">×</button>
+  </div>
+</div>
+
+<div class="meta"><span id="count">กำลังโหลด...</span><span id="sort">เรียงตามใช้ล่าสุด</span></div>
+
+<main>
+  <div class="new" id="new">
+    <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="#2A170C" stroke-width="2.6" stroke-linecap="round"/></svg></div>
+    <div class="txt"><div class="t" id="newT"></div><div class="s">ไม่ใช่โฟลเดอร์เดิม? แตะเพื่อสร้างเป็นงานใหม่</div></div>
+    <div class="chev" style="color:var(--gold-l)">›</div>
+  </div>
+  <div class="list" id="list">
+    <div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== ตั้งค่า =====================
+const LIFF_ID = 'ใส่_LIFF_ID';   // เช่น 2001234567-AbCdEfGh
+const API_URL = 'https://script.google.com/macros/s/AKfycby7rLHeoilJ6MtyjovVDNOb-Lg-C_wNlSZWJkQzCL9Kapgshh06_r6w9Nt57tM7lJaykQ/exec';
+// ===================================================
+
+const DEMO = location.hash === '#demo';
+let FOLDERS = [];
+const $ = id => document.getElementById(id);
+const FOLDER_SVG = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 7.5C3 6.1 4.1 5 5.5 5H10l2 2.2h6.5C19.9 7.2 21 8.3 21 9.7v7.8c0 1.4-1.1 2.5-2.5 2.5h-13C4.1 20 3 18.9 3 17.5z" fill="#C9A227"/></svg>';
+
+function norm(s){ return (s||'').toLowerCase().replace(/[\s\-_.\/,()]+/g,''); }
+// ความคล้าย 0–1 (นับสลับตัวอักษรติดกันเป็นผิด 1 ครั้ง เช่น tfmks = tfmsk)
+function sim(a,b){
+  if(a===b) return 1; if(!a.length||!b.length) return 0;
+  const d=[];
+  for(let i=0;i<=a.length;i++){d[i]=[i];}
+  for(let j=0;j<=b.length;j++){d[0][j]=j;}
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+    const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return 1-d[a.length][b.length]/Math.max(a.length,b.length);
+}
+function thDate(ms){
+  if(!ms) return '';
+  const d=new Date(ms), m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const now=new Date(), diff=(now-d)/864e5;
+  if(diff<1 && now.getDate()===d.getDate()) return 'วันนี้ '+d.toTimeString().slice(0,5)+' น.';
+  if(diff<2) return 'เมื่อวาน';
+  return d.getDate()+' '+m[d.getMonth()]+' '+String(d.getFullYear()+543).slice(-2);
+}
+function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function highlight(name,q){
+  const words=q.trim().split(/\s+/).filter(w=>w.length>0);
+  let html=esc(name);
+  words.forEach(w=>{const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');html=html.replace(re,'<mark>$1</mark>');});
+  return html;
+}
+
+function bestWindow(n,w){
+  let best=0;
+  for(let i=0;i<=Math.max(0,n.length-w.length);i++) best=Math.max(best,sim(n.substr(i,w.length),w));
+  return best;
+}
+// ตัดวรรณยุกต์/สระบนล่างออก เผื่อพิมพ์ตกหล่น เช่น คลองทอม = คลองท่อม
+function loose(s){ return norm(s).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g,''); }
+function score(f,q){
+  const n=norm(f.name), words=q.trim().split(/\s+/).map(norm).filter(Boolean);
+  if(!words.length) return 1;
+  if(words.every(w=>n.includes(w))) return 2;                    // ตรงทุกคำ
+  const ln=loose(f.name);
+  if(words.every(w=>loose(w) && ln.includes(loose(w)))) return 1.5; // ต่างแค่วรรณยุกต์/สระ
+  const s=Math.min(...words.map(w=>w.length>=3?bestWindow(n,w):0));
+  return s>=0.75 ? s : 0;                                         // พิมพ์ผิดเล็กน้อย
+}
+
+function render(){
+  const q=$('q').value;
+  $('clear').style.display=q?'block':'none';
+  const res=FOLDERS.map(f=>({f,s:score(f,q)})).filter(x=>x.s>0)
+    .sort((a,b)=>b.s-a.s||b.f.last-a.f.last);
+  $('count').innerHTML = q ? 'พบ <b>'+res.length+'</b> โฟลเดอร์' : 'ทั้งหมด <b>'+FOLDERS.length+'</b> โฟลเดอร์';
+  $('sort').style.display = q ? 'none' : '';
+  const exact = FOLDERS.some(f=>norm(f.name)===norm(q));
+  const showNew = q.trim().length>0 && !exact;
+  $('new').style.display = showNew?'flex':'none';
+  const main=document.querySelector('main');
+  if(res.length) main.appendChild($('new')); else main.insertBefore($('new'), $('list'));
+  $('new').style.marginTop = res.length ? '12px' : '0';
+  $('newT').textContent = 'สร้างงานใหม่ "'+q.trim()+'"';
+  if(!res.length){
+    $('list').innerHTML = '<div class="empty">'+(q?'ไม่พบโฟลเดอร์ที่ตรงกับ "'+esc(q)+'"<br>แตะปุ่มด้านบนเพื่อสร้างเป็นงานใหม่':'ยังไม่มีโฟลเดอร์งาน')+'</div>';
+    return;
+  }
+  $('list').innerHTML = res.slice(0,80).map((x,i)=>{
+    const f=x.f, sub=[f.files?f.files+' ไฟล์':'ยังไม่มีไฟล์', thDate(f.last)?'ใช้ล่าสุด '+thDate(f.last):''].filter(Boolean).join(' · ');
+    return '<div class="row" data-i="'+FOLDERS.indexOf(f)+'"><div class="ic">'+FOLDER_SVG+'</div>'+
+      '<div class="txt"><div class="nm">'+highlight(f.name,q)+'</div><div class="sub">'+sub+'</div></div><div class="chev">›</div></div>';
+  }).join('');
+}
+
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('show'); setTimeout(()=>e.classList.remove('show'),2200); }
+
+async function pick(text, el){
+  if(el) el.classList.add('picked');
+  if(DEMO){ toast('ส่ง: '+text); return; }
+  try{
+    if(!liff.isInClient()){ toast('กรุณาเปิดหน้านี้จากในแอป LINE'); el&&el.classList.remove('picked'); return; }
+    await liff.sendMessages([{type:'text',text:text}]);
+    liff.closeWindow();
+  }catch(e){ toast('ส่งไม่สำเร็จ: '+(e.message||e)); el&&el.classList.remove('picked'); }
+}
+
+$('list').addEventListener('click',e=>{const r=e.target.closest('.row'); if(r) pick('#'+FOLDERS[r.dataset.i].name, r);});
+$('new').addEventListener('click',()=>{const q=$('q').value.trim(); if(q) pick('#ใหม่:'+q, $('new'));});
+$('q').addEventListener('input',render);
+$('q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('q').blur(); }});
+$('clear').addEventListener('click',()=>{ $('q').value=''; render(); $('q').focus(); });
+
+async function load(){
+  if(DEMO){
+    const d=Date.now(), h=36e5;
+    FOLDERS=[
+      {name:'คลองท่อม_บอยเลอร์ 6 ตัน_17-12-2026',files:24,last:d-2*h},
+      {name:'LPF_งานผลิตประตูบานใหม่ บอยเลอร์ 3 ตัน',files:12,last:d-20*h},
+      {name:'BNI มาเยี่ยมบริษัท ปี69',files:38,last:d-50*h},
+      {name:'งานตรวจหม้อไอน้ำ ลอยด์ 03-11-26',files:16,last:d-200*h},
+      {name:'โปลิโฟม รอบแรก',files:9,last:d-300*h},
+      {name:'TFMSK หน้างาน 10-12-69',files:42,last:d-180*h},
+      {name:'26-100',files:3,last:d-400*h},
+    ];
+    render(); return;
+  }
+  try{
+    await liff.init({liffId:LIFF_ID});
+    if(!liff.isLoggedIn()){ liff.login(); return; }
+    const r=await fetch(API_URL+'?action=folders&at='+encodeURIComponent(liff.getAccessToken()));
+    const j=await r.json();
+    if(!j.ok) throw new Error(j.error);
+    FOLDERS=j.folders; render();
+  }catch(e){
+    $('count').textContent='โหลดไม่สำเร็จ';
+    $('list').innerHTML='<div class="empty">โหลดรายชื่อโฟลเดอร์ไม่สำเร็จ<br><small>'+esc(String(e.message||e))+'</small></div>';
+  }
+}
+load();
+</script>
+</body>
+</html>
